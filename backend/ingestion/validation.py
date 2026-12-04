@@ -1,11 +1,16 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Iterable, Mapping
 
 from backend.schemas import LapRecord
 
 
+_INTEGER_PATTERN = re.compile(r"[+-]?[0-9]+")
+_FLOAT_PATTERN = re.compile(
+    r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+)
 REQUIRED_COLUMNS = frozenset({"session_id", "driver", "lap_number", "lap_time_s"})
 OPTIONAL_COLUMNS = frozenset(
     {
@@ -51,6 +56,10 @@ def _parse_float(
         errors.append(f"row {row_number}: {field} is required")
         return None
 
+    if _FLOAT_PATTERN.fullmatch(cleaned) is None:
+        errors.append(f"row {row_number}: {field} must be a number")
+        return None
+
     try:
         number = float(cleaned)
     except ValueError:
@@ -78,6 +87,12 @@ def _parse_integer(
         return None
 
     cleaned = _clean_value(value)
+    if _INTEGER_PATTERN.fullmatch(cleaned) is None:
+        errors.append(
+            f"row {row_number}: {field} must be an integer of at least {minimum}"
+        )
+        return None
+
     try:
         number = int(cleaned)
     except (TypeError, ValueError):
