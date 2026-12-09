@@ -1,4 +1,4 @@
-# F1 Race Strategy & Telemetry Intelligence
+# F1 Race Stats, Telemetry Intelligence
 
 A race engineering toolkit for analysing lap and telemetry data, estimating race pace, and comparing pit-stop strategies under uncertainty.
 
